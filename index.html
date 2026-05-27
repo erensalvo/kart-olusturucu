@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelişmiş Kart Oluşturucu (BIN Generator)</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-700">
+        <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-2 text-center">
+            CC & BIN Generator
+        </h1>
+        <p class="text-gray-400 text-sm text-center mb-6"></p>
+
+        <!-- Form Alanı -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1">BIN Numarası (İlk 6-8 hane)</label>
+                <input type="text" id="binInput" placeholder="Örn: 457812" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Miktar</label>
+                <input type="number" id="quantityInput" value="10" min="1" max="100" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+            </div>
+        </div>
+
+        <!-- Buton -->
+        <button onclick="generateCards()" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-lg">
+            Kartları Üret
+        </button>
+
+        <!-- Sonuç Alanı -->
+        <div class="mt-6">
+            <label class="block text-sm font-medium text-gray-400 mb-1">Üretilen Kartlar (Format: Kart No|AA|YYYY|CVV)</label>
+            <textarea id="resultArea" readonly rows="10" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-4 text-mono text-green-400 font-mono tracking-wider focus:outline-none resize-none" placeholder="Sonuçlar burada görünecek..."></textarea>
+        </div>
+    </div>
+
+    <script>
+        // Luhn Algoritması kullanarak eksik kart numarasını tamamlama
+        function luhnCheckSum(numberStr) {
+            let sum = 0;
+            let shouldDouble = false;
+            for (let i = numberStr.length - 1; i >= 0; i--) {
+                let digit = parseInt(numberStr.charAt(i));
+                if (shouldDouble) {
+                    if ((digit *= 2) > 9) digit -= 9;
+                }
+                sum += digit;
+                shouldDouble = !shouldDouble;
+            }
+            return sum % 10;
+        }
+
+        function generateCardNumber(bin) {
+            // Sadece sayıları al ve temizle
+            let cleanedBin = bin.replace(/\D/g, '');
+            if (cleanedBin.length < 6) return "Geçersiz BIN (En az 6 hane olmalı)";
+
+            // Kart uzunluğu genelde 16'dır
+            let cardLength = 16;
+            let ccNumber = cleanedBin;
+
+            // Son basamak hariç rastgele sayılarla doldur
+            while (ccNumber.length < cardLength - 1) {
+                ccNumber += Math.floor(Math.random() * 10);
+            }
+
+            // Luhn algoritmasına göre son basamağı (Check Digit) hesapla
+            let checkSum = luhnCheckSum(ccNumber + "0");
+            let checkDigit = (10 - checkSum) % 10;
+            
+            return ccNumber + checkDigit;
+        }
+
+        function generateCards() {
+            const bin = document.getElementById('binInput').value.trim();
+            const quantity = parseInt(document.getElementById('quantityInput').value) || 10;
+            const resultArea = document.getElementById('resultArea');
+
+            if (!bin) {
+                alert("Lütfen bir BIN numarası girin!");
+                return;
+            }
+
+            let results = [];
+
+            for (let i = 0; i < quantity; i++) {
+                let cardNo = generateCardNumber(bin);
+                
+                // Rastgele Ay (01 - 12)
+                let month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+                // Rastgele Yıl (2026 - 2032 arası)
+                let year = Math.floor(Math.random() * 7) + 2026;
+                // Rastgele CVV (100 - 999)
+                let cvv = Math.floor(Math.random() * 900) + 100;
+
+                results.push(`${cardNo}|${month}|${year}|${cvv}`);
+            }
+
+            resultArea.value = results.join('\n');
+        }
+    </script>
+    <script>
+        // Sağ tıkı engeller
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // F12, Ctrl+Shift+I, Ctrl+Shift+J ve Ctrl+U tuşlarını engeller
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123) { // F12
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { // Ctrl+Shift+I
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { // Ctrl+Shift+J
+                return false;
+            }
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { // Ctrl+U
+                return false;
+            }
+        }
+    </script>
+    <script>
+        // Sağ tıkı engeller
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // F12, Ctrl+Shift+I, Ctrl+Shift+J ve Ctrl+U tuşlarını engeller
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123) { // F12
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { // Ctrl+Shift+I
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { // Ctrl+Shift+J
+                return false;
+            }
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { // Ctrl+U
+                return false;
+            }
+        }
+    </script>
+    <script>
+        // Sağ tıkı ve F12 tuşlarını engeller
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123) return false;
+            if (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) return false;
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+        }
+
+        // BIN numarasına göre direkt banka adını bulan sistem
+        function detectBank(bin) {
+            let firstDigit = bin.charAt(0);
+            let firstTwo = bin.substring(0, 2);
+            
+            // Türkiye Popüler Banka BIN Eşleştirmeleri
+            if (bin.startsWith("4506") || bin.startsWith("4043") || bin.startsWith("5890")) return "Ziraat Bankası";
+            if (bin.startsWith("4183") || bin.startsWith("5421") || bin.startsWith("4155")) return "Yapı Kredi";
+            if (bin.startsWith("5437") || bin.startsWith("5520") || bin.startsWith("4048")) return "Garanti BBVA";
+            if (bin.startsWith("4355") || bin.startsWith("5406") || bin.startsWith("4543")) return "İş Bankası";
+            if (bin.startsWith("4034") || bin.startsWith("5549") || bin.startsWith("4459")) return "Akbank";
+            if (bin.startsWith("4022") || bin.startsWith("5412")) return "Halkbank";
+            if (bin.startsWith("4042") || bin.startsWith("5428")) return "Vakıfbank";
+            if (bin.startsWith("4616") || bin.startsWith("5400")) return "QNB Finansbank";
+            if (bin.startsWith("9792") || bin.startsWith("65")) return "TROY";
+            
+            // Eğer yukarıdakilerden biri değilse genel kart türünü yazar
+            if (firstDigit === '4') return "Visa";
+            if (firstTwo >= '51' && firstTwo <= '55') return "Mastercard";
+            
+            return "Bilinmeyen Banka";
+        }
+
+        // Luhn Algoritması
+        function luhnCheckSum(numberStr) {
+            let sum = 0; let shouldDouble = false;
+            for (let i = numberStr.length - 1; i >= 0; i--) {
+                let digit = parseInt(numberStr.charAt(i));
+                if (shouldDouble && (digit *= 2) > 9) digit -= 9;
+                sum += digit; shouldDouble = !shouldDouble;
+            }
+            return sum % 10;
+        }
+
+        function generateCards() {
+            const bin = document.getElementById('binInput').value.trim();
+            const quantity = parseInt(document.getElementById('quantityInput').value) || 10;
+            const resultArea = document.getElementById('resultArea');
+
+            if (bin.length < 6) {
+                alert("Lütfen en az 6 haneli bir BIN girin!");
+                return;
+            }
+
+            let results = [];
+            let bankName = detectBank(bin); // Banka adını al
+
+            for (let i = 0; i < quantity; i++) {
+                let ccNumber = bin;
+                while (ccNumber.length < 15) {
+                    ccNumber += Math.floor(Math.random() * 10);
+                }
+                let checkSum = luhnCheckSum(ccNumber + "0");
+                let checkDigit = (10 - checkSum) % 10;
+                let finalCardNo = ccNumber + checkDigit;
+                
+                let month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+                let year = Math.floor(Math.random() * 7) + 2026;
+                let cvv = Math.floor(Math.random() * 900) + 100;
+
+                // Çıktı formatı: KartNo|Ay|Yıl|CVV - Banka Adı
+                results.push(`${finalCardNo}|${month}|${year}|${cvv} - ${bankName}`);
+            }
+
+            resultArea.value = results.join('\n');
+        }
+    </script>
+    <a href="https://discord.com/users/799688065337524244" target="_blank" class="fixed top-5 right-5 z-50 flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg transition duration-200 hover:scale-105 active:scale-95">
+    <svg class="w-5 h-5 fill-current" viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg">
+        <path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.73-11,68.36,68.36,0,0,1-10.64-5.12c.91-.67,1.81-1.37,2.65-2.1a75.22,75.22,0,0,0,72.7,0c.84.73,1.74,1.43,2.65,2.1a68.36,68.36,0,0,1-10.64,5.12,74.37,74.37,0,0,0,6.73,11,105.73,105.73,0,0,0,31.05-18.83C129.87,50.7,123.06,27.91,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.92,46,53.7,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.16,46,95.94,53,91,65.69,84.69,65.69Z"/>
+    </svg>
+    Discord
+</a>
+</body>
+</html>
